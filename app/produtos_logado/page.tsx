@@ -1,7 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import ListaReviews from "@/app/components/avaliacoes/ListaReviews";
+import AdicionarAvaliacaoBotao from "@/app/components/loja/AdicionarAvaliacaoBotao";
+import ListaAvaliacoes from "@/app/components/loja/ListaAvaliacoes";
+import { Estrelas } from "@/app/components/loja/LojaAvaliacoes";
 import ProdutoCard from "@/app/components/loja/ProdutoCard";
 import EditarProduto from "@/app/components/produto/EditarProduto";
 import GaleriaProduto from "@/app/components/produto/GaleriaProduto";
@@ -13,8 +15,8 @@ import {
   buscarProduto,
   getUsuarioSessao,
   imagensDoProduto,
+  mapearAvaliacao,
   mapearProduto,
-  mapearReview,
   mediaAvaliacoes,
   urlImagemSegura,
 } from "@/app/lib/backend";
@@ -34,7 +36,6 @@ function textoReviews(media: number | null, total: number) {
   return `${media.toFixed(1)} | ${total} ${total === 1 ? "review" : "reviews"}`;
 }
 
-// Página do produto: /produtos_logado?id=1
 export default async function ProdutosLogado({ searchParams }: ProdutoPageProps) {
   const { id } = await searchParams;
   if (typeof id !== "string") notFound();
@@ -60,15 +61,14 @@ export default async function ProdutosLogado({ searchParams }: ProdutoPageProps)
     buscarAvaliacoesProduto(produto.id),
   ]);
 
-  // Se alguma destas falhar, o produto continua aparecendo.
   const loja = consultaLoja.status === "ok" ? consultaLoja.dados : null;
   const categoria = consultaCategoria.status === "ok" ? consultaCategoria.dados.nome : null;
   const avaliacoes =
     consultaAvaliacoes.status === "ok" ? avaliacoesValidas(consultaAvaliacoes.dados) : null;
 
-  // O backend também confere o dono em toda edição.
+  const media = avaliacoes ? mediaAvaliacoes(avaliacoes) : null;
+
   const ehDono = sessao !== null && sessao.id === loja?.usuario.id;
-  // Selo da loja: o logo dela ou, se não tiver, a imagem padrão de loja do projeto.
   const selo = loja
     ? { nome: loja.nome, logoUrl: urlImagemSegura(loja.logo_url) ?? LOGO_LOJA_PADRAO }
     : null;
@@ -110,7 +110,7 @@ export default async function ProdutosLogado({ searchParams }: ProdutoPageProps)
               />
               <span>
                 {avaliacoes
-                  ? textoReviews(mediaAvaliacoes(avaliacoes), avaliacoes.length)
+                  ? textoReviews(media, avaliacoes.length)
                   : "Avaliações indisponíveis"}
               </span>
             </span>
@@ -124,7 +124,6 @@ export default async function ProdutosLogado({ searchParams }: ProdutoPageProps)
           </p>
           <section className="text-wrap text-black ">
             <h2 className="text-3xl pb-3 ">Descrição</h2>
-            {/* whitespace-pre-line mantém os parágrafos e as quebras de linha salvos no banco */}
             <p className="max-w-160 break-words text-lg whitespace-pre-line">
               {produto.descricao || "Este produto ainda não tem descrição."}
             </p>
@@ -155,14 +154,44 @@ export default async function ProdutosLogado({ searchParams }: ProdutoPageProps)
       </div>
 
       {/* reviews */}
-      <div className="mx-6 mt-10 mb-20 lg:mx-20 2xl:mx-40">
-        <ListaReviews
-          key={produto.id}
-          titulo="Reviews"
-          reviews={avaliacoes?.map(mapearReview) ?? null}
-          textoVazio="Este produto ainda não tem avaliações."
-        />
-      </div>
+      <section aria-labelledby="reviews-produto" className="mt-14 bg-black px-5 py-12 text-white sm:px-8">
+        <div className="mx-auto max-w-5xl">
+          <header className="relative mb-10 text-center">
+            <h2 id="reviews-produto" className="text-2xl sm:text-4xl">
+              Reviews e Comentários
+            </h2>
+            {media !== null && (
+              <>
+                <p className="mt-6 text-4xl sm:text-5xl">{media.toFixed(2)}</p>
+                <div className="mt-4">
+                  <Estrelas nota={media} tamanho="text-4xl sm:text-5xl" />
+                </div>
+              </>
+            )}
+            <div className="mt-6 flex justify-center sm:absolute sm:right-0 sm:top-0 sm:mt-0">
+              <AdicionarAvaliacaoBotao
+                tipo="produto"
+                alvoId={produto.id}
+                nome={produto.nome}
+                logado={sessao !== null}
+              />
+            </div>
+          </header>
+
+          {avaliacoes ? (
+            <ListaAvaliacoes
+              key={produto.id}
+              avaliacoes={avaliacoes.map(mapearAvaliacao)}
+              comentariosHref={`/produto/${produto.id}/avaliacoes`}
+              mensagemVazia="Este produto ainda não possui avaliações."
+            />
+          ) : (
+            <p role="alert" className="py-12 text-center text-gray-400">
+              Não foi possível carregar as avaliações agora.
+            </p>
+          )}
+        </div>
+      </section>
     </main>
   );
 }

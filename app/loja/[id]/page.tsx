@@ -73,8 +73,8 @@ export default async function LojaPage({ params }: LojaPageProps) {
               />
             )}
             <AdicionarAvaliacaoBotao
-              lojaId={loja.id}
-              lojaNome={loja.nome}
+              alvoId={loja.id}
+              nome={loja.nome}
               logado={sessao !== null}
             />
           </div>

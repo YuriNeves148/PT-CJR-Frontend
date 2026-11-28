@@ -9,14 +9,12 @@ const SEM_IMAGEM = "/img_feed/adicione_imagem.png";
 type GaleriaProdutoProps = {
   nome: string;
   imagens: string[];
-  loja?: { nome: string; logoUrl: string | null } | null; // selo da loja na imagem em destaque
+  loja?: { nome: string; logoUrl: string | null } | null;
 };
 
-// Miniaturas à esquerda e a imagem escolhida em destaque.
 export default function GaleriaProduto({ nome, imagens, loja }: GaleriaProdutoProps) {
   const [escolhida, setEscolhida] = useState(0);
   const lista = imagens.length > 0 ? imagens : [SEM_IMAGEM];
-  // Se uma foto for removida na edição, volta para a primeira.
   const atual = lista[escolhida] ?? lista[0];
 
   return (

@@ -1,4 +1,3 @@
-
 import Link from "next/link";
 
 export type AvaliacaoLoja = {
@@ -15,7 +14,6 @@ type LojaAvaliacoesProps = {
   avaliacoesHref?: string;
 };
 
-// Componente de estrelas com preenchimento proporcional
 export function Estrelas({
   nota,
   tamanho = "text-3xl",
@@ -23,9 +21,8 @@ export function Estrelas({
 }: {
   nota: number;
   tamanho?: string;
-  corVazia?: string; // cor da estrela vazia (branca sobre fundo escuro, cinza sobre fundo claro)
+  corVazia?: string;
 }) {
-  // Garante que a nota fique entre 0 e 5
   const notaValida = Math.max(0, Math.min(5, nota));
 
   return (
@@ -35,7 +32,6 @@ export function Estrelas({
       aria-label={`Avaliação de ${notaValida.toFixed(2)} de 5 estrelas`}
     >
       {Array.from({ length: 5 }, (_, indice) => {
-        // Calcula o preenchimento de cada estrela
         const preenchimento =
           Math.max(0, Math.min(1, notaValida - indice)) * 100;
 
@@ -189,7 +185,6 @@ export default function LojaAvaliacoes({
                     {avaliacao.comentario}
                   </p>
 
-                  {/* Espaço reservado ao link de detalhes */}
                   <div className="mt-auto flex justify-end">
                     <span className="text-sm text-[#8646FF]">
                       ver mais

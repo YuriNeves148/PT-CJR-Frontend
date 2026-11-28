@@ -34,7 +34,6 @@ async function listar<T>(caminho: string): Promise<T | null> {
   }
 }
 
-// GET /lojas é público. Devolve null se o back estiver fora do ar.
 export async function buscarLojasParaLista(): Promise<LojaCard[] | null> {
   const lojas = await listar<LojaApi[]>("/lojas");
   if (!lojas) return null;

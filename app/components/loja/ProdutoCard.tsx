@@ -1,11 +1,9 @@
-
 export type ProdutoLoja = {
   id: number;
   nome: string;
   preco: number;
   estoque: number;
   imagemUrl?: string | null;
-  // Selo da loja vendedora (opcional: usado no catálogo geral, não faz sentido dentro da própria página da loja)
   loja?: { nome: string; logoUrl?: string | null } | null;
 };
 

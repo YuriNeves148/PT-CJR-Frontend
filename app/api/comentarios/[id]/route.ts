@@ -3,7 +3,6 @@ import { repassarParaBackend } from "../../_lib/backend";
 
 type Contexto = { params: Promise<{ id: string }> };
 
-// PATCH /api/comentarios/:id -> PATCH {backend}/comentarios/:id (editar comentário)
 export async function PATCH(request: NextRequest, { params }: Contexto) {
   const { id } = await params;
 

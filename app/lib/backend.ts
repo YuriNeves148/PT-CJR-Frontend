@@ -1,23 +1,14 @@
-// Acesso ao backend NestJS a partir do servidor Next.js.
-// Usado apenas em Server Components e Route Handlers: o JWT do cookie
-// HTTP-only "session" nunca é exposto ao JavaScript do navegador.
 import { cookies } from "next/headers";
 import type { AvaliacaoLoja } from "@/app/components/loja/LojaAvaliacoes";
 import type { ProdutoLoja } from "@/app/components/loja/ProdutoCard";
-import type { Review } from "@/app/components/avaliacoes/ListaReviews";
 
 export const BACKEND_URL = (
   process.env.BACKEND_URL ?? "http://localhost:3001"
 ).replace(/\/+$/, "");
 
-// Endereço público usado nas URLs das imagens (pode diferir do interno).
 const BACKEND_PUBLIC_URL = (
   process.env.BACKEND_PUBLIC_URL ?? BACKEND_URL
 ).replace(/\/+$/, "");
-
-// ---------------------------------------------------------------------------
-// Tipos retornados pelo backend
-// ---------------------------------------------------------------------------
 
 export type UsuarioSessao = {
   id: number;
@@ -64,7 +55,6 @@ export type LojaApi = {
   total_avaliacoes: number;
 };
 
-// Resposta de GET /produtos/:id
 export type ProdutoDetalheApi = {
   id: number;
   loja_id: number;
@@ -76,7 +66,6 @@ export type ProdutoDetalheApi = {
   imagem?: { id: number; url_imagem: string; ordem: number }[];
 };
 
-// Resposta de GET /avaliacoes-produtos
 export type AvaliacaoApi = {
   id: number;
   nota: number;
@@ -102,22 +91,16 @@ export type PerfilPublico = {
   }[];
 };
 
-// Resultado de uma consulta: dados, inexistente (404) ou falha do backend.
 export type Consulta<T> =
   | { status: "ok"; dados: T }
   | { status: "nao-encontrado" }
   | { status: "erro" };
-
-// ---------------------------------------------------------------------------
-// Sessão
-// ---------------------------------------------------------------------------
 
 export async function getTokenSessao() {
   const cookieStore = await cookies();
   return cookieStore.get("session")?.value ?? null;
 }
 
-// Usuário autenticado, ou null se não houver sessão válida.
 export async function getUsuarioSessao(): Promise<UsuarioSessao | null> {
   const token = await getTokenSessao();
   if (!token) return null;
@@ -146,10 +129,6 @@ export async function getUsuarioSessao(): Promise<UsuarioSessao | null> {
     return null;
   }
 }
-
-// ---------------------------------------------------------------------------
-// Consultas públicas
-// ---------------------------------------------------------------------------
 
 export function idValido(id: string) {
   return /^[1-9][0-9]{0,9}$/.test(id) && Number(id) <= 2_147_483_647;
@@ -183,7 +162,9 @@ export function buscarPerfil(id: string): Promise<Consulta<PerfilPublico>> {
   return consultarPublico<PerfilPublico>(`/user/${id}`);
 }
 
-export function buscarProduto(id: string): Promise<Consulta<ProdutoDetalheApi>> {
+export function buscarProduto(
+  id: string,
+): Promise<Consulta<ProdutoDetalheApi>> {
   if (!idValido(id)) return Promise.resolve({ status: "nao-encontrado" });
   return consultarPublico<ProdutoDetalheApi>(`/produtos/${id}`);
 }
@@ -193,25 +174,26 @@ export function buscarCategoria(id: number) {
 }
 
 export function buscarAvaliacoesProduto(produtoId: number) {
-  return consultarPublico<AvaliacaoApi[]>(`/avaliacoes-produtos?produto_id=${produtoId}`);
+  return consultarPublico<AvaliacaoApi[]>(
+    `/avaliacoes-produtos?produto_id=${produtoId}`,
+  );
 }
 
-// ---------------------------------------------------------------------------
-// Mapeamentos para os componentes existentes
-// ---------------------------------------------------------------------------
-
-// Só aceita imagens publicadas pelo próprio backend (pasta /uploads).
-// Evita usar URLs arbitrárias em CSS (background-image) ou <img>.
+// só aceita imagens da pasta /uploads do backend
 export function urlImagemSegura(url: string | null | undefined) {
   if (!url) return null;
   if (/["'()\\\s<>?#%]/.test(url)) return null;
   const base = [BACKEND_PUBLIC_URL, BACKEND_URL].find((origem) =>
-    url.startsWith(`${origem}/uploads/`)
+    url.startsWith(`${origem}/uploads/`),
   );
-  const caminho = url.startsWith("/uploads/") ? url : base ? url.slice(base.length) : null;
+  const caminho = url.startsWith("/uploads/")
+    ? url
+    : base
+      ? url.slice(base.length)
+      : null;
   if (!caminho) return null;
-  // Recusa travessia antes que a normalização de URL esconda os segmentos.
-  if (caminho.split("/").some((parte) => parte === "." || parte === "..")) return null;
+  if (caminho.split("/").some((parte) => parte === "." || parte === ".."))
+    return null;
   const absoluta = `${BACKEND_PUBLIC_URL}${caminho}`;
   try {
     const imagem = new URL(absoluta);
@@ -224,7 +206,7 @@ export function urlImagemSegura(url: string | null | undefined) {
 
 export function mapearProduto(produto: ProdutoApi): ProdutoLoja {
   const primeiraImagem = [...(produto.imagem ?? [])].sort(
-    (a, b) => a.ordem - b.ordem
+    (a, b) => a.ordem - b.ordem,
   )[0];
 
   return {
@@ -236,14 +218,13 @@ export function mapearProduto(produto: ProdutoApi): ProdutoLoja {
   };
 }
 
-// Produtos com avaliações reais, da maior para a menor média.
 export function produtosMelhorAvaliados(produtos: ProdutoApi[]) {
   return produtos
     .filter((produto) => produto.media_avaliacoes !== null)
     .sort(
       (a, b) =>
         (b.media_avaliacoes ?? 0) - (a.media_avaliacoes ?? 0) ||
-        b.total_avaliacoes - a.total_avaliacoes
+        b.total_avaliacoes - a.total_avaliacoes,
     )
     .map(mapearProduto);
 }
@@ -258,30 +239,17 @@ export function mapearAvaliacao(avaliacao: AvaliacaoLojaApi): AvaliacaoLoja {
   };
 }
 
-// O backend só aceita notas de 1 a 5. Registros antigos fora disso são
-// ignorados para não distorcer a média.
 export function avaliacoesValidas(avaliacoes: AvaliacaoApi[]) {
-  return avaliacoes.filter(({ nota }) => nota >= 1 && nota <= 5);
+  return avaliacoes.filter(({ nota }) => nota >= 0 && nota <= 5);
 }
 
 export function mediaAvaliacoes(avaliacoes: { nota: number }[]) {
   if (avaliacoes.length === 0) return null;
-  return avaliacoes.reduce((soma, { nota }) => soma + nota, 0) / avaliacoes.length;
+  return (
+    avaliacoes.reduce((soma, { nota }) => soma + nota, 0) / avaliacoes.length
+  );
 }
 
-export function mapearReview(avaliacao: AvaliacaoApi): Review {
-  return {
-    chave: String(avaliacao.id),
-    titulo: avaliacao.usuario.nome,
-    href: `/perfil/${avaliacao.usuario.id}`,
-    autor: avaliacao.usuario.nome,
-    fotoUrl: urlImagemSegura(avaliacao.usuario.foto_perfil_url),
-    nota: avaliacao.nota,
-    comentario: avaliacao.comentario ?? "",
-  };
-}
-
-// Todas as imagens do produto, na ordem definida pela loja.
 export function imagensDoProduto(produto: ProdutoDetalheApi) {
   return [...(produto.imagem ?? [])]
     .sort((a, b) => a.ordem - b.ordem)

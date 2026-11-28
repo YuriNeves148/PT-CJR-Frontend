@@ -84,7 +84,6 @@ export async function POST(request: Request) {
   }
 }
 
-// Todas as lojas (lista pública, usada no feed logado e deslogado)
 export async function GET() {
   try {
     const resposta = await fetch(`${BACKEND_URL}/lojas`, {

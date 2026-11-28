@@ -2,32 +2,32 @@
 
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import type { AvaliacaoFormData } from "@/app/service/avaliacaoLojaService";
+import { ROTULO_AVALIACAO, type TipoAvaliacao } from "@/app/service/avaliacoes";
 
 interface AvaliacaoModalProps {
-  lojaNome: string; // aparece em "Você está avaliando <loja>"
-  textoBotao: string; // "Avaliar" ou "Salvar"
-  valoresIniciais?: Partial<AvaliacaoFormData>; // preenchido só no modo editar
+  nome: string;
+  tipo?: TipoAvaliacao;
+  textoBotao: string;
+  valoresIniciais?: Partial<AvaliacaoFormData>;
   onSalvar: (dados: AvaliacaoFormData) => Promise<void>;
-  onDeletar?: () => Promise<void>; // se for passado, aparece o botão DELETAR
+  onDeletar?: () => Promise<void>;
   onFechar: () => void;
 }
 
 const ROXO = "#6c3df0";
 const NOTAS = [1, 2, 3, 4, 5];
 
-// Visual dos modais "Fazer uma avaliação" e "Editar uma avaliação" do Figma.
-// Para o formulário começar limpo toda vez, a página deve renderizar o modal
-// só quando ele estiver aberto: {aberto && <AdicionarAvaliacaoModal ... />}
 export default function AvaliacaoModal({
-  lojaNome,
+  nome,
+  tipo = "loja",
   textoBotao,
   valoresIniciais,
   onSalvar,
   onDeletar,
   onFechar,
 }: AvaliacaoModalProps) {
-  const [nota, setNota] = useState(valoresIniciais?.nota ?? 0); // 0 = nenhuma estrela escolhida
-  const [notaEmFoco, setNotaEmFoco] = useState(0); // estrela com o mouse em cima (só visual)
+  const [nota, setNota] = useState(valoresIniciais?.nota ?? 0);
+  const [notaEmFoco, setNotaEmFoco] = useState(0);
   const [comentario, setComentario] = useState(valoresIniciais?.comentario ?? "");
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState("");
@@ -36,11 +36,9 @@ export default function AvaliacaoModal({
     e.preventDefault();
     setErro("");
 
-    if (nota < 1) return setErro("Escolha de 1 a 5 estrelas.");
-
     setSalvando(true);
     try {
-      // Vazio vira null: assim, no editar, apagar o texto apaga o comentário no banco
+      // null apaga o comentário salvo
       await onSalvar({ nota, comentario: comentario.trim() || null });
     } catch (err) {
       setErro(err instanceof Error ? err.message : "Não foi possível salvar a avaliação.");
@@ -63,22 +61,22 @@ export default function AvaliacaoModal({
   }
 
   const notaExibida = notaEmFoco || nota;
+  const alvo = `d${ROTULO_AVALIACAO[tipo].artigo} ${ROTULO_AVALIACAO[tipo].nome}`;
   const botao =
     "w-full max-w-[280px] rounded-full py-2 text-sm text-white shadow-[0_3px_4px_rgba(0,0,0,0.3)] disabled:opacity-60";
 
   return (
     <FundoModal onFechar={onFechar}>
       <h2 id="titulo-modal-avaliacao" className="pr-8 text-2xl font-light text-black sm:text-[28px]">
-        Você está avaliando <span className="font-semibold">{lojaNome}</span>
+        Você está avaliando <span className="font-semibold">{nome}</span>
       </h2>
 
       <form onSubmit={enviar} className="mt-7 flex flex-col">
-        {/* Estrelas: são radios escondidos, então funcionam com Tab + setas do teclado */}
         <fieldset
           className="flex justify-center gap-2 sm:gap-4"
           onMouseLeave={() => setNotaEmFoco(0)}
         >
-          <legend className="sr-only">Nota da loja, de 1 a 5 estrelas</legend>
+          <legend className="sr-only">Nota {alvo}, de 0 a 5 estrelas</legend>
           {NOTAS.map((valor) => (
             <label
               key={valor}
@@ -91,6 +89,7 @@ export default function AvaliacaoModal({
                 value={valor}
                 checked={nota === valor}
                 onChange={() => setNota(valor)}
+                onClick={() => nota === valor && setNota(0)}
                 className="sr-only"
                 aria-label={`${valor} ${valor === 1 ? "estrela" : "estrelas"}`}
               />
@@ -98,10 +97,13 @@ export default function AvaliacaoModal({
             </label>
           ))}
         </fieldset>
+        <p aria-live="polite" className="mt-2 text-center text-sm text-neutral-600">
+          Sua nota: {nota} de 5{nota > 0 && " (clique na mesma estrela para zerar)"}
+        </p>
 
         <textarea
-          placeholder="Avaliação da loja"
-          aria-label="Avaliação da loja"
+          placeholder={`Avaliação ${alvo}`}
+          aria-label={`Avaliação ${alvo}`}
           value={comentario}
           onChange={(e) => setComentario(e.target.value)}
           maxLength={2000}
@@ -134,9 +136,7 @@ export default function AvaliacaoModal({
   );
 }
 
-// Fundo escuro + cartão cinza com o X. Também usado enquanto os dados carregam.
 export function FundoModal({ onFechar, children }: { onFechar: () => void; children: ReactNode }) {
-  // Fecha com Esc e trava a rolagem da página enquanto o modal está aberto
   useEffect(() => {
     const aoApertarTecla = (e: KeyboardEvent) => e.key === "Escape" && onFechar();
     document.addEventListener("keydown", aoApertarTecla);
@@ -149,7 +149,6 @@ export function FundoModal({ onFechar, children }: { onFechar: () => void; child
   }, [onFechar]);
 
   return (
-    // Clicar fora do cartão fecha o modal
     <div
       className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-4 sm:items-center"
       onMouseDown={(e) => e.target === e.currentTarget && onFechar()}
@@ -176,7 +175,6 @@ export function FundoModal({ onFechar, children }: { onFechar: () => void; child
   );
 }
 
-// Mostrado no lugar do formulário enquanto os dados carregam (ou se der erro ao carregar)
 export function AvisoCarregando({ erro, texto, onFechar }: { erro: string; texto: string; onFechar: () => void }) {
   return (
     <FundoModal onFechar={onFechar}>

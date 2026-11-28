@@ -1,6 +1,3 @@
-// Envia uma imagem da loja pela rota intermediária do Next.js
-// (/api/lojas/:id/imagens/:tipo), que encaminha o JWT ao backend.
-
 export type TipoImagemLoja = "foto-perfil" | "logo" | "banner";
 
 export const ROTULOS_IMAGEM: Record<TipoImagemLoja, string> = {

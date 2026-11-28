@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { BACKEND_URL, getTokenSessao } from "@/app/lib/backend";
 
-// Altera a senha do usuário logado. Quem confere a senha antiga é o backend.
 export async function PATCH(request: Request) {
   const token = await getTokenSessao();
   if (!token) return NextResponse.json({ message: "Faça login para alterar sua senha." }, { status: 401 });
@@ -20,7 +19,6 @@ export async function PATCH(request: Request) {
   }
 
   try {
-    // O ID vem da sessão verificada pelo Nest, nunca do formulário.
     const sessao = await fetch(`${BACKEND_URL}/user/me`, {
       headers: { Authorization: `Bearer ${token}` }, cache: "no-store",
     });

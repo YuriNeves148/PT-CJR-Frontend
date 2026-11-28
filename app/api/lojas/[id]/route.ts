@@ -17,8 +17,7 @@ async function encaminhar(
   }
 
   const origem = request.headers.get("origin");
-  // O Next pode construir request.url com localhost atrás de um proxy.
-  // Host identifica o endereço efetivamente usado pelo navegador.
+  // atrás de um proxy o request.url pode vir com localhost
   let origemValida = true;
   if (origem) {
     try {
@@ -109,8 +108,6 @@ async function encaminhar(
       }
     }
 
-    // O NestJS autentica o JWT e verifica a propriedade em cada escrita.
-    // Nenhum identificador de usuário recebido do navegador é encaminhado.
     const resposta = await fetch(`${BACKEND_URL}/lojas/${id}`, {
       method: metodo,
       headers: {

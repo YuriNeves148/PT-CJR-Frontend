@@ -14,7 +14,6 @@ import {
 const formatarPreco = (valor: number) =>
   valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
-// Todas as categorias usam o mesmo layout; só a frase e o mascote do topo mudam
 const HEROIS: Record<string, { titulo: string; imagem: string; alt: string }> = {
   tecnologia: { titulo: "O universo da tecnologia", imagem: "/stockles.png", alt: "stockles segurando um celular" },
   beleza: { titulo: "O universo da beleza", imagem: "/stocklee2.png", alt: "stocklee, mascote da Stock.io" },
@@ -27,19 +26,16 @@ const HEROIS: Record<string, { titulo: string; imagem: string; alt: string }> = 
   brinquedos: { titulo: "O universo dos brinquedos", imagem: "/stocklee2.png", alt: "stocklee, mascote da Stock.io" },
 };
 
-// O link pode chegar com acento, espaço ou maiúscula (ex.: /categoria/Farmácia, gerado pelo feed).
-// Passa tudo pelo mesmo slugify dos nossos links: "Farmácia" -> "farmacia", "Cama e Banho" -> "cama-e-banho"
+// o link pode vir com acento ou maiúscula
 function normalizarSlug(bruto: string) {
   let texto = bruto;
   try {
     texto = decodeURIComponent(bruto);
   } catch {
-    // "%" solto na URL: usa como veio
   }
   return slugify(texto);
 }
 
-// Se a foto do produto não abrir, mostra o logo no lugar do ícone de imagem quebrada
 function usarImagemReserva(e: SyntheticEvent<HTMLImageElement>) {
   const img = e.currentTarget;
   if (!img.src.endsWith("/logo-stockio.png")) img.src = "/logo-stockio.png";
@@ -67,20 +63,16 @@ export default function CategoriaPage() {
       .finally(() => setCarregando(false));
   }, []);
 
-  // Só as categorias principais viram botões; as subcategorias entram junto com a mãe
+  // subcategorias entram junto com a categoria mãe
   const categoriasPrincipais = categorias.filter((c) => c.categoria_pai_id === null);
-  // Se duas categorias tiverem o mesmo nome, viram um botão só (as duas teriam o mesmo link)
   const botoesCategorias = categoriasPrincipais.filter(
     (c, i, todas) => todas.findIndex((outra) => slugify(outra.nome) === slugify(c.nome)) === i
   );
-  // Todas as categorias principais com esse nome (normalmente só uma)
   const categoriasDoSlug = categoriasPrincipais.filter((c) => slugify(c.nome) === slug);
   const categoriaAtual = categoriasDoSlug[0];
   const naoEncontrada = !carregando && !erro && !categoriaAtual;
 
-  // Categorias da lista HEROIS têm frase e mascote próprios; as outras usam o nome vindo do banco
   const hero = HEROIS[slug] ?? {
-    // Categoria que não existe: título neutro em vez de repetir o que veio na URL
     titulo: naoEncontrada
       ? "Todos os universos"
       : `O universo de ${categoriaAtual?.nome ?? slug.replace(/-/g, " ")}`,
@@ -104,16 +96,13 @@ export default function CategoriaPage() {
     : ordem === "nome" ? filtrados.toSorted((a, b) => a.nome.localeCompare(b.nome))
     : filtrados;
 
-  // Paginação numerada (igual ao padrão já usado em LojaProdutos.tsx)
   const PRODUTOS_POR_PAGINA = 15;
   const totalPaginas = Math.max(1, Math.ceil(produtosExibidos.length / PRODUTOS_POR_PAGINA));
   const paginaSegura = Math.min(paginaAtual, totalPaginas);
   const inicioPagina = (paginaSegura - 1) * PRODUTOS_POR_PAGINA;
   const produtosPaginados = produtosExibidos.slice(inicioPagina, inicioPagina + PRODUTOS_POR_PAGINA);
 
-  // Volta para a página 1 sempre que a categoria, a busca ou a ordenação mudam
-  // (ajuste de estado durante a renderização, sem useEffect, para não disparar
-  // o aviso react-hooks/set-state-in-effect)
+  // volta para a página 1 quando a categoria, a busca ou a ordenação mudam
   const chaveFiltro = `${slug}|${busca}|${ordem}`;
   const [chaveFiltroAnterior, setChaveFiltroAnterior] = useState(chaveFiltro);
   if (chaveFiltro !== chaveFiltroAnterior) {
@@ -129,7 +118,6 @@ export default function CategoriaPage() {
   return (
     <div className="min-h-screen bg-[#f5f2e1]">
     
-
       {/* HERO */}
       <section className="overflow-hidden bg-black px-6 text-white md:px-[7vw]">
         <div className="flex flex-col items-center gap-6 text-center md:flex-row md:items-end md:justify-center md:gap-8 md:text-right lg:gap-20">
@@ -138,7 +126,6 @@ export default function CategoriaPage() {
             <br />
             em um só lugar
           </h1>
-          {/* Altura fixa (não largura) para todos os mascotes ficarem na mesma escala e cortados na cintura */}
           <div className="h-[300px] shrink-0 overflow-hidden pt-3 md:h-[340px]">
             <img
               src={hero.imagem}

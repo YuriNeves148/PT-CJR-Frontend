@@ -6,8 +6,6 @@ import vm from 'node:vm';
 import test from 'node:test';
 import ts from 'typescript';
 
-// Executa o código TypeScript real com as fronteiras Next/fetch controladas.
-// Nenhum servidor, cookie real ou banco de dados é utilizado.
 const require = createRequire(import.meta.url);
 const root = new URL('../', import.meta.url);
 function carregar(arquivo, { imports = {}, env = {}, fetch = async () => { throw Error('fetch inesperado'); } } = {}) {

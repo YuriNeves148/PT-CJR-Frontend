@@ -23,7 +23,6 @@ function gerarSlug(nome: string): string {
   return nome.toLocaleLowerCase().normalize("NFD").trim();
 }
 
-// Minúsculas e sem acento, para a busca achar "eletronico" em "Eletrônicos".
 function normalizar(texto: string): string {
   return texto
     .toLocaleLowerCase()
@@ -32,8 +31,6 @@ function normalizar(texto: string): string {
     .trim();
 }
 
-// Imagens em public/imagens_categorias, com o nome da categoria normalizado
-// (ex.: "Eletrônicos" -> eletronicos.png). Sem arquivo: imagem padrão.
 const IMAGENS_CATEGORIAS = [
   "beleza",
   "brinquedos",
@@ -71,7 +68,6 @@ type Produtos = {
   imagem: ImagemProduto[];
 };
 
-// Conteúdo da home, igual para quem está logado ou não (só a navbar muda).
 export default function FeedConteudo() {
   /* para LOJAS */
   const [lojas, setLojas] = useState<Loja[]>([]);
@@ -100,8 +96,6 @@ export default function FeedConteudo() {
   }, []);
 
   /* para CATEGORIAS */
-  // Guarda todas (com subcategorias) para achar a categoria de cada loja;
-  // a lista da tela e do filtro mostra só as principais.
   const [todasCategorias, setTodasCategorias] = useState<Categoria[]>([]);
   const categorias = todasCategorias.filter((c) => c.categoria_pai_id === null);
   const [carregandoCategorias, setCarregandoCategorias] = useState(true);
@@ -159,10 +153,9 @@ export default function FeedConteudo() {
   const termo = normalizar(busca);
 
   /* para FILTRO DE LOJAS */
-  const [selecionadas, setSelecionadas] = useState<number[]>([]); // ids das categorias marcadas
+  const [selecionadas, setSelecionadas] = useState<number[]>([]);
   const [verTodasLojas, setVerTodasLojas] = useState(false);
 
-  // Marca a categoria; se ela já estava marcada, desmarca.
   function alternarCategoria(id: number) {
     setSelecionadas((atuais) =>
       atuais.includes(id)
@@ -175,8 +168,7 @@ export default function FeedConteudo() {
     return todasCategorias.find((c) => c.id === loja.categoria_id);
   }
 
-  // Nada marcado: todas as lojas. Com marcadas: lojas de qualquer uma delas.
-  // Loja em subcategoria também aparece quando a categoria pai está marcada.
+  // loja em subcategoria aparece quando a categoria mãe está marcada
   function lojaNasSelecionadas(loja: Loja) {
     if (selecionadas.length === 0) return true;
     const categoria = categoriaDaLoja(loja);
@@ -287,7 +279,6 @@ export default function FeedConteudo() {
               ) : (
                 produtosFiltrados.map((produto) => {
                   const disponivel = produto.estoque > 0;
-                  // Loja do produto, para o selo no canto da imagem
                   const loja = lojas.find((l) => l.id === produto.loja_id);
 
                   return (
@@ -404,7 +395,6 @@ export default function FeedConteudo() {
               </button>
             </div>
 
-            {/* min-h reserva espaço para o menu de filtros aberto */}
             <nav
               className={`flex min-h-110 shrink-0 items-start gap-11 overflow-hidden pb-40 pt-10 ${verTodasLojas ? "flex-wrap" : "flex-nowrap"}`}
             >

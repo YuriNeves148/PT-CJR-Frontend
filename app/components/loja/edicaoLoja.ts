@@ -37,8 +37,6 @@ export function validarEdicaoLoja(
   return null;
 }
 
-// Cada endpoint persiste separadamente. O chamador avança a referência dos
-// dados confirmados e remove apenas os arquivos salvos antes de uma tentativa.
 export async function salvarEdicaoLoja(
   id: number,
   anterior: DadosEdicaoLoja,

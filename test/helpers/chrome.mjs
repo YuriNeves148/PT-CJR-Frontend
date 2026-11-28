@@ -21,7 +21,6 @@ export async function aguardar(consulta, descricao, prazo = 15000) {
   );
 }
 
-// Chrome DevTools Protocol nativo: dispensa dependências de teste adicionais.
 export async function abrirChrome() {
   const pasta = await mkdtemp(join(tmpdir(), "stockio-chrome-"));
   const binario =

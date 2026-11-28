@@ -53,7 +53,6 @@ export default async function ComentariosAvaliacaoPage({ params }: PageProps) {
     );
   }
 
-  // A avaliação precisa ser da loja que está na URL
   if (avaliacao.dados.loja_id !== loja.dados.id) notFound();
 
   const autor = avaliacao.dados.usuario;
@@ -100,8 +99,8 @@ export default async function ComentariosAvaliacaoPage({ params }: PageProps) {
               {usuario !== null && usuario.id === autor.id && (
                 <EditarAvaliacaoBotao
                   avaliacaoId={avaliacao.dados.id}
-                  lojaId={loja.dados.id}
-                  lojaNome={loja.dados.nome}
+                  nome={loja.dados.nome}
+                  voltarPara={`/loja/${loja.dados.id}/avaliacoes`}
                 />
               )}
               <Estrelas nota={avaliacao.dados.nota} tamanho="text-2xl" />

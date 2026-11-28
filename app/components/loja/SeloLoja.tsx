@@ -1,15 +1,12 @@
-// Imagem usada no projeto para loja sem logo/foto.
 export const LOGO_LOJA_PADRAO = "/img_feed/loja-sem-imagem.png";
 
 type SeloLojaProps = {
   nome: string;
   logoUrl: string | null | undefined;
-  tamanho?: string; // classes de largura/altura, ex.: "h-8 w-8"
-  posicao?: string; // distância do canto superior direito, ex.: "right-2 top-2"
+  tamanho?: string;
+  posicao?: string;
 };
 
-// Selo discreto da loja no canto superior direito da imagem de um produto.
-// O elemento pai precisa ter "relative".
 export default function SeloLoja({
   nome,
   logoUrl,

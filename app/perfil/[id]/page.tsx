@@ -16,13 +16,7 @@ type PerfilPageProps = {
   params: Promise<{ id: string }>;
 };
 
-// Perfil público de um usuário (ex.: proprietário de uma loja).
-// As opções de edição só são
-// renderizadas para o próprio usuário autenticado; o backend continua
-// validando a autorização em todas as operações de edição.
-export default async function PerfilPage({
-  params,
-}: PerfilPageProps) {
+export default async function PerfilPage({ params }: PerfilPageProps) {
   const { id } = await params;
 
   const [consulta, sessao] = await Promise.all([
@@ -36,7 +30,8 @@ export default async function PerfilPage({
     return (
       <main className="flex min-h-screen items-center justify-center bg-[#f7f4e8] px-6 text-center">
         <p role="alert" className="text-[#171917]">
-          Não foi possível carregar o perfil agora. Tente novamente em instantes.
+          Não foi possível carregar o perfil agora. Tente novamente em
+          instantes.
         </p>
       </main>
     );
@@ -44,26 +39,28 @@ export default async function PerfilPage({
 
   const perfil = consulta.dados;
 
-  // Os produtos pertencem às lojas: busca as lojas do perfil ao mesmo tempo
-  // e junta os produtos de todas elas numa lista só.
   const consultasLojas = await Promise.all(
     perfil.lojas.map((loja) => buscarLoja(String(loja.id))),
   );
   const produtos = consultasLojas.flatMap((consultaLoja) => {
     if (consultaLoja.status !== "ok") return [];
     const loja = consultaLoja.dados;
-    // Selo da loja no card: o logo dela ou, se não tiver, a imagem padrão de loja do projeto.
     const selo = {
       nome: loja.nome,
       logoUrl: urlImagemSegura(loja.logo_url) ?? LOGO_LOJA_PADRAO,
     };
-    return loja.produtos.map((produto) => ({ ...mapearProduto(produto), loja: selo }));
+    return loja.produtos.map((produto) => ({
+      ...mapearProduto(produto),
+      loja: selo,
+    }));
   });
 
   const ehDono = sessao?.id === perfil.id;
   const fotoPerfil = urlImagemSegura(perfil.foto_perfil_url);
-  const usernamePublico = perfil.username && /^[A-Za-z0-9_.-]+$/.test(perfil.username)
-    ? perfil.username : null;
+  const usernamePublico =
+    perfil.username && /^[A-Za-z0-9_.-]+$/.test(perfil.username)
+      ? perfil.username
+      : null;
 
   return (
     <main className="min-h-screen overflow-x-hidden bg-[#f7f4e8]">
@@ -209,9 +206,7 @@ export default async function PerfilPage({
 
         <section className="mt-16">
           <h2 className="text-2xl font-bold text-[#171917]">Avaliações</h2>
-          <p className="mt-6 text-gray-600">
-            Nenhuma avaliação para exibir.
-          </p>
+          <p className="mt-6 text-gray-600">Nenhuma avaliação para exibir.</p>
         </section>
       </section>
     </main>

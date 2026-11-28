@@ -9,7 +9,6 @@ type ListaLojasProps = {
   categorias: CategoriaLista[];
 };
 
-// Busca sem diferenciar maiúsculas nem acentos
 function normalizar(texto: string) {
   return texto
     .normalize("NFD")

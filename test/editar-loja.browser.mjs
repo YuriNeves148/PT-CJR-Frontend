@@ -8,8 +8,6 @@ import { fileURLToPath } from "node:url";
 import { criarBackendLoja } from "./helpers/backend-loja.mjs";
 import { abrirChrome, aguardar, pausa } from "./helpers/chrome.mjs";
 
-// Requer um build existente. Executa o Next.js real e Chrome com backend em memória.
-// Todas as escritas, inclusive DELETE, ficam restritas à fixture localhost criada aqui.
 const root = fileURLToPath(new URL("../", import.meta.url));
 const backend = await criarBackendLoja();
 const reserva = createServer();
@@ -82,7 +80,6 @@ try {
       `location.pathname === ${JSON.stringify(caminho)} && document.querySelector('h1')?.textContent.trim() === ${JSON.stringify(caminho.startsWith("/perfil/") ? backend.loja.usuario.nome : backend.loja.nome)}`,
       "carregar loja",
     );
-    // Aguarda hidratação do controle (fetch da Navbar é disparado pelo React).
     await esperar(
       "document.querySelector('nav') !== null && document.readyState === 'complete'",
       "hidratar página",
@@ -125,7 +122,6 @@ try {
     );
     ok(`botão oculto para ${token ?? "visitante"}`);
   }
-  // Exercita o proxy real contra a recusa da fixture, sem acesso ao banco.
   await navegar("outro-fixture");
   for (const method of ["PATCH", "DELETE"]) {
     assert.equal(

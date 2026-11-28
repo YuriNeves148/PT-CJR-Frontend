@@ -13,17 +13,14 @@ import {
 interface EditarProdutoModalProps {
   produtoId: number;
   onFechar: () => void;
-  onAlterado: () => void; // chamado depois de salvar ou deletar, ex: para recarregar a lista
-  onDeletado?: () => void; // se for passado, é chamado no lugar de onAlterado depois de deletar
+  onAlterado: () => void;
+  onDeletado?: () => void;
 }
 
-// Uso: {produtoEditando && <EditarProdutoModal produtoId={produtoEditando} onFechar={...} onAlterado={...} />}
 export default function EditarProdutoModal({ produtoId, onFechar, onAlterado, onDeletado }: EditarProdutoModalProps) {
   const [produto, setProduto] = useState<ProdutoDetalhe | null>(null);
   const [erro, setErro] = useState("");
-  // Se uma foto falhar e o usuário tentar de novo, as fotos que já foram não são enviadas outra vez
   const fotosEnviadas = useRef(new Set<number>());
-  // Se os dados foram salvos e o usuário fechar depois de um erro nas fotos, a página ainda precisa atualizar
   const salvouAlgo = useRef(false);
 
   const fechar = () => {
@@ -31,14 +28,12 @@ export default function EditarProdutoModal({ produtoId, onFechar, onAlterado, on
     onFechar();
   };
 
-  // Busca os dados atuais do produto para preencher o formulário
   useEffect(() => {
     getProdutoPorId(produtoId)
       .then(setProduto)
       .catch(() => setErro("Não foi possível carregar o produto."));
   }, [produtoId]);
 
-  // Enquanto carrega (ou se der erro), mostra um aviso no lugar do formulário
   if (!produto) {
     return (
       <div
@@ -74,11 +69,9 @@ export default function EditarProdutoModal({ produtoId, onFechar, onAlterado, on
       }}
       fotosIniciais={produto.imagens}
       onSalvar={async (dados, fotos) => {
-        // Se der erro, o ProdutoModal mostra a mensagem e o modal continua aberto
         await atualizarProduto(produtoId, dados);
         salvouAlgo.current = true;
 
-        // Fotos: espaços com foto salva e arquivo novo são trocados; espaços vazios com arquivo novo são adicionados
         try {
           await salvarFotosProduto(produtoId, fotos, fotosEnviadas.current);
         } catch (erro) {
@@ -89,9 +82,7 @@ export default function EditarProdutoModal({ produtoId, onFechar, onAlterado, on
         fechar();
       }}
       onDeletar={async () => {
-        // O banco apaga os registros das fotos junto com o produto (onDelete: Cascade no schema)
         await deletarProduto(produtoId);
-        // Na página do próprio produto não dá para "recarregar": ele não existe mais.
         if (onDeletado) {
           onFechar();
           return onDeletado();

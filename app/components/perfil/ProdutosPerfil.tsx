@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useState } from "react";
 import ProdutoCard, { type ProdutoLoja } from "@/app/components/loja/ProdutoCard";
 
-// Quantos produtos aparecem antes de clicar em "Ver mais" (uma linha no desktop).
 const LIMITE_PRODUTOS = 5;
 
 type ProdutosPerfilProps = {

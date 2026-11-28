@@ -25,7 +25,6 @@ export async function PATCH(request: Request) {
   }
 
   try {
-    // O ID vem da sessão verificada pelo Nest, nunca do formulário.
     const sessao = await fetch(`${BACKEND_URL}/user/me`, {
       headers: { Authorization: `Bearer ${token}` }, cache: "no-store",
     });

@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { slugCategoria, type CategoriaLista } from "@/app/lib/lojas";
 
-// Mesmos ícones da tela de catálogo (public/icones_catalogo)
 const ICONES_CATEGORIA: Record<string, string> = {
   mercado: "/icones_catalogo/healthicons_vegetables-outline.svg",
   farmacia: "/icones_catalogo/hugeicons_medicine-02.svg",

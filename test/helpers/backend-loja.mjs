@@ -1,6 +1,5 @@
 import { createServer } from "node:http";
 
-// Somente memória. Nenhuma conexão com NestJS, Prisma ou PostgreSQL.
 export async function criarBackendLoja() {
   const categorias = [
     { id: 7, nome: "Beleza" },

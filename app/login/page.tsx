@@ -15,6 +15,9 @@ export default function LoginPage() {
 
   // Pop-up de esqueceu a senha
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const [emailTroca, setEmailTroca] = useState("");
+  const [mensagemTroca, setMensagemTroca] = useState<{ texto: string; sucesso: boolean } | null>(null);
+  const [salvandoSenha, setSalvandoSenha] = useState(false);
   const [senhaAntiga, setSenhaAntiga] = useState("");
   const [novaSenha, setNovaSenha] = useState("");
   const [confirmarSenha, setConfirmarSenha] = useState("");
@@ -30,7 +33,54 @@ export default function LoginPage() {
     setMostrarAntiga(false);
     setMostrarNova(false);
     setMostrarConfirmar(false);
+    setMensagemTroca(null);
     dialogRef.current?.close();
+  }
+
+  function abrirTrocaSenha() {
+    setEmailTroca(email);
+    setMensagemTroca(null);
+    dialogRef.current?.showModal();
+  }
+
+  // o pop-up está dentro do form do login, por isso não é outro form
+  async function trocarSenha() {
+    setMensagemTroca(null);
+
+    if (!emailTroca.trim() || !senhaAntiga) {
+      return setMensagemTroca({ texto: "Informe o e-mail e a senha atual.", sucesso: false });
+    }
+    if (novaSenha.length < 6) {
+      return setMensagemTroca({ texto: "A nova senha deve ter no mínimo 6 caracteres.", sucesso: false });
+    }
+    if (novaSenha !== confirmarSenha) {
+      return setMensagemTroca({ texto: "A confirmação não confere com a nova senha.", sucesso: false });
+    }
+
+    setSalvandoSenha(true);
+    try {
+      const resposta = await fetch("/api/trocar-senha", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: emailTroca, senha_atual: senhaAntiga, nova_senha: novaSenha }),
+      });
+      const dados = await resposta.json().catch(() => null);
+
+      if (!resposta.ok) {
+        setMensagemTroca({ texto: dados?.mensagem ?? "Não foi possível alterar a senha.", sucesso: false });
+        return;
+      }
+
+      setSenhaAntiga("");
+      setNovaSenha("");
+      setConfirmarSenha("");
+      setEmail(emailTroca);
+      setMensagemTroca({ texto: "Senha alterada! Agora é só entrar com a nova senha.", sucesso: true });
+    } catch {
+      setMensagemTroca({ texto: "Erro de conexão com o servidor. Tente novamente.", sucesso: false });
+    } finally {
+      setSalvandoSenha(false);
+    }
   }
 
   function exibirSenha(): void {
@@ -161,7 +211,7 @@ export default function LoginPage() {
           <button
             className="text-white text-center text-sm hover:underline mt-3 cursor-pointer"
             type="button"
-            onClick={() => dialogRef.current?.showModal()}
+            onClick={abrirTrocaSenha}
           >
             Esqueceu sua senha?
           </button>
@@ -191,6 +241,18 @@ export default function LoginPage() {
               height={1000}
               className="self-center w-38 h-38 mb-10"
             ></Image>
+
+            {/* e-mail da conta */}
+            <div className="w-100 self-center">
+              <input
+                placeholder="E-mail"
+                type="email"
+                aria-label="E-mail da conta"
+                value={emailTroca}
+                onChange={(e) => setEmailTroca(e.target.value)}
+                className="bg-[#FFFFFF] text-black m-3 w-full rounded-2xl pl-5 pr-14 text-2xl p-2"
+              />
+            </div>
 
             {/* senha antiga */}
             <div className="relative w-100 self-center">
@@ -263,12 +325,21 @@ export default function LoginPage() {
                 />
               </button>
             </div>
+            {mensagemTroca && (
+              <p
+                role={mensagemTroca.sucesso ? "status" : "alert"}
+                className={`mt-4 self-center text-center text-lg ${mensagemTroca.sucesso ? "text-[#4f7a00]" : "text-red-600"}`}
+              >
+                {mensagemTroca.texto}
+              </p>
+            )}
             <button
               type="button"
-              className="bg-[#6A38F3] cursor-pointer hover:bg-[#8c77e6] self-center text-white m-5 w-100 rounded-2xl mt-10 text-2xl p-3"
-              onClick={() => {}}
+              disabled={salvandoSenha}
+              className="bg-[#6A38F3] cursor-pointer hover:bg-[#8c77e6] self-center text-white m-5 w-100 rounded-2xl mt-10 text-2xl p-3 disabled:opacity-60 disabled:cursor-not-allowed"
+              onClick={trocarSenha}
             >
-              Salvar Senha
+              {salvandoSenha ? "Salvando..." : "Salvar Senha"}
             </button>
           </dialog>
 

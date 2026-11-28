@@ -9,7 +9,6 @@ type AdicionarProdutoBotaoProps = {
   categoriaLojaId: number | null;
 };
 
-// A página do servidor renderiza este botão apenas para o proprietário.
 export default function AdicionarProdutoBotao({
   lojaId,
   categoriaLojaId,
@@ -33,7 +32,6 @@ export default function AdicionarProdutoBotao({
           lojaId={lojaId}
           categoriaLojaId={categoriaLojaId}
           onFechar={() => setAberto(false)}
-          // Busca a loja de novo no servidor para o produto novo aparecer na lista
           onCriado={() => router.refresh()}
         />
       )}

@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { BACKEND_URL, getTokenSessao } from "@/app/lib/backend";
 
-// Tipos de imagem aceitos e o campo multipart esperado pelo backend.
 const TIPOS = {
   banner: { campo: "banner", limiteMb: 10 },
   "foto-perfil": { campo: "foto", limiteMb: 10 },
@@ -14,8 +13,6 @@ function ehTipoImagem(tipo: string): tipo is TipoImagem {
   return Object.hasOwn(TIPOS, tipo);
 }
 
-// Encaminha o upload ao NestJS com o JWT do cookie HTTP-only.
-// O token nunca é enviado ao navegador.
 export async function POST(
   request: Request,
   { params }: { params: Promise<{ id: string; tipo: string }> }

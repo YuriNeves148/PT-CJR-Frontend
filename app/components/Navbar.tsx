@@ -9,7 +9,6 @@ export default function Navbar() {
   const router = useRouter();
   const pathname = usePathname();
 
-  // Sessão real: consulta /api/me (cookie HTTP-only) a cada navegação
   const [usuarioId, setUsuarioId] = useState<number | null>(null);
   const [saindo, setSaindo] = useState(false);
   const [erroLogout, setErroLogout] = useState("");
@@ -34,7 +33,6 @@ export default function Navbar() {
     return () => controlador.abort();
   }, [pathname]);
 
-  // Encerra a sessão (remove o cookie) e leva para o feed deslogado
   async function fazerLogout() {
     if (saindo) return;
     setSaindo(true);
@@ -42,14 +40,12 @@ export default function Navbar() {
     try {
       const resposta = await fetch("/api/logout", { method: "POST" });
       if (!resposta.ok) throw new Error("Falha ao encerrar sessão.");
-      // Confirma que o navegador já não envia uma sessão válida.
       const sessao = await fetch("/api/me", { cache: "no-store" });
       if (sessao.status !== 401)
         throw new Error("Não foi possível confirmar o logout.");
       setUsuarioId(null);
       if (pathname === "/feed_logado") {
-        // No feed o conteúdo é público: só a navbar muda. Troca a URL sem
-        // navegar, para não remontar o FeedConteudo (listas, filtros, scroll).
+        // no feed só a navbar muda: troca a URL sem remontar a página
         window.history.replaceState(null, "", "/feed_deslogado");
       } else {
         router.push("/feed_deslogado");
@@ -66,13 +62,11 @@ export default function Navbar() {
     return null;
   }
 
-  // Estilo compartilhado dos ícones
   const estiloIcone =
     "block h-6 w-6 bg-white transition-colors duration-300 group-hover:bg-[#C6E700]";
     const estiloIconeAtivo =
     "block h-6 w-6 bg-[#C6E700] transition-colors duration-300";
 
-  // Aplica os SVGs originais como máscaras
   const estiloMascara = (arquivo: string) => ({
     maskImage: `url('/icones_navbar/${arquivo}')`,
     maskSize: "contain" as const,
@@ -94,7 +88,6 @@ export default function Navbar() {
         />
       </Link>
 
-      {/* Navegação principal */}
       <nav
         aria-label="Navegação principal"
         className="flex items-center gap-4 md:gap-8"
@@ -117,7 +110,6 @@ export default function Navbar() {
           />
         </Link>
 
-        {/* Elementos dependentes da autenticação */}
         {isLoggedIn ? (
           <>
             {/* Perfil */}

@@ -2,8 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 const BACKEND_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
 
-// Repassa a requisição para o backend Nest anexando o token do cookie httpOnly "session".
-// O navegador não consegue ler esse cookie, por isso as rotas protegidas passam por aqui.
+// Repassa a requisição ao Nest com o token do cookie "session".
 export async function repassarParaBackend(
   request: NextRequest,
   caminho: string,
@@ -19,11 +18,8 @@ export async function repassarParaBackend(
   }
 
   try {
-    // O corpo é repassado em bytes, do jeito que chegou. Assim funciona tanto para
-    // JSON (dados do produto) quanto para multipart/form-data (upload de fotos).
     const corpo = metodo === "DELETE" ? undefined : await request.arrayBuffer();
-    // O Content-Type original precisa ir junto: no upload ele carrega o "boundary"
-    // que o backend usa para separar o arquivo dos outros campos
+    // no upload o Content-Type leva o boundary que separa os campos
     const tipoConteudo = request.headers.get("content-type");
 
     const resposta = await fetch(`${BACKEND_URL}${caminho}`, {
@@ -36,7 +32,6 @@ export async function repassarParaBackend(
       cache: "no-store",
     });
 
-    // Devolve para o front exatamente o que o backend respondeu (dados ou erro + status)
     const texto = await resposta.text();
     let dados: unknown = null;
     try {

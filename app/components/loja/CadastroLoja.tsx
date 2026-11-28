@@ -27,7 +27,6 @@ type EstadoImagem = {
 };
 
 type CadastroLojaProps = {
-  // Conteúdo e estilo do botão que abre o modal
   children?: ReactNode;
   className?: string;
   "aria-label"?: string;
@@ -35,9 +34,6 @@ type CadastroLojaProps = {
 
 const ORDEM_ENVIO: TipoImagemLoja[] = ["foto-perfil", "logo", "banner"];
 
-// Fluxo completo de cadastro: cria a loja e, com o ID retornado, envia as
-// imagens. Se algum upload falhar, a loja não é recriada: o usuário pode
-// tentar novamente ou escolher outro arquivo para a mesma loja.
 export default function CadastroLoja({
   children = "Adicionar loja",
   className = "cursor-pointer rounded-full bg-[#6A38F3] px-8 py-3 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50",
@@ -127,7 +123,6 @@ export default function CadastroLoja({
     setLojaCriada(null);
     setImagens([]);
 
-    // 1. Cria a loja (erros aqui aparecem no próprio modal)
     const resposta = await fetch("/api/lojas", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -160,7 +155,6 @@ export default function CadastroLoja({
 
     const loja: LojaCriada = { id: resultado.id, nome: resultado.nome };
 
-    // 2. Envia as imagens selecionadas usando o ID retornado
     const arquivos: Record<TipoImagemLoja, File | null> = {
       "foto-perfil": dados.fotoPerfil,
       logo: dados.logo,

@@ -14,8 +14,6 @@ import {
 import SecaoCategoriaProdutos from "@/app/components/catalogo/SecaoCategoriaProdutos";
 import type { ProdutoLoja } from "@/app/components/loja/ProdutoCard";
 
-// Ícones originais exportados do Figma (public/icones_catalogo/). O arquivo de
-// "Brinquedos" tem espaço no nome original; mantido como veio, só codificado na URL.
 const ICONES_CATEGORIA: Record<string, string> = {
   mercado: "/icones_catalogo/healthicons_vegetables-outline.svg",
   farmacia: "/icones_catalogo/hugeicons_medicine-02.svg",
@@ -26,8 +24,6 @@ const ICONES_CATEGORIA: Record<string, string> = {
   brinquedos: encodeURI("/icones_catalogo/noun-doll-7208768 1.svg"),
 };
 
-// Ícone de "Casa": a exportação do Figma saiu cortada e não foi fornecida.
-// Desenhado à mão no mesmo estilo dos outros (viewBox 45x45, preenchimento sólido #6A38F3).
 function IconeCasa({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 45 45" className={className} aria-hidden="true">
@@ -39,8 +35,6 @@ function IconeCasa({ className }: { className?: string }) {
   );
 }
 
-// Fallback neutro para alguma categoria cadastrada que não esteja no mapa acima
-// (ex.: nome diferente do esperado) — evita mostrar o ícone de casa fora de contexto.
 function IconeGenerico({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 45 45" className={className} aria-hidden="true">
@@ -79,8 +73,7 @@ export default function CatalogoPage() {
 
   const buscaNormalizada = busca.trim().toLowerCase();
 
-  // Agrupa produtos por categoria principal, incluindo produtos cadastrados
-  // diretamente em uma subcategoria dela (mesma lógica de /categoria/[slug]).
+  // inclui os produtos das subcategorias
   const secoes = useMemo(() => {
     return categoriasPrincipais
       .map((principal) => {
@@ -124,7 +117,7 @@ export default function CatalogoPage() {
 
   return (
     <div className="min-h-screen bg-[#f5f2e1]">
-      {/* Faixa de categorias — estrutural, sempre visível mesmo sem produtos */}
+      {/* Faixa de categorias */}
       <section className="bg-black px-6 py-8 md:px-[7vw]">
         <h1 className="mb-5 text-2xl font-semibold text-white">Categoria</h1>
         <nav aria-label="Categorias" className="overflow-x-auto pb-2">
@@ -156,7 +149,7 @@ export default function CatalogoPage() {
       </section>
 
       <main className="mx-auto max-w-[1290px] px-5 py-10 sm:px-8 lg:px-[100px]">
-        {/* Busca — estrutural, sempre visível */}
+        {/* Busca */}
         <div className="mb-8 flex justify-end">
           <div className="relative w-full max-w-[330px]">
             <input

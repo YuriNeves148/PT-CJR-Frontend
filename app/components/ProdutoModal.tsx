@@ -8,28 +8,21 @@ import {
   type ProdutoFormData,
 } from "@/app/service/produtoService";
 
-// Uma foto num dos espaços do modal:
-// - arquivo: foto nova escolhida no computador (null = foto que já estava salva e não mudou)
-// - previa: endereço usado no <img> (URL do backend ou endereço temporário "blob:")
-// - imagemId: id da foto no backend, quando ela já existia (usado para trocar a foto)
 type Foto = { arquivo: File | null; previa: string; imagemId?: number };
 
-// O que o modal entrega ao salvar: 4 espaços, [0] é o grande e [1..3] são os pequenos
 export type FotosProduto = FotoParaSalvar[];
 
-// Mesmas regras do backend (FileInterceptor em produtos.controller.ts)
 const TIPOS_PERMITIDOS = ["image/jpeg", "image/png", "image/webp"];
 const TAMANHO_MAXIMO = 5 * 1024 * 1024; // 5 MB
 
 interface ProdutoModalProps {
-  titulo: string; // "Adicionar Produto" ou "Editar Produto"
-  textoBotao: string; // "Adicionar" ou "Salvar"
-  valoresIniciais?: Partial<ProdutoFormData>; // preenchido só no modo editar
-  fotosIniciais?: { id: number; url: string }[]; // fotos já salvas, na ordem (só no modo editar)
+  titulo: string;
+  textoBotao: string;
+  valoresIniciais?: Partial<ProdutoFormData>;
+  fotosIniciais?: { id: number; url: string }[];
   onSalvar: (dados: ProdutoFormData, fotos: FotosProduto) => Promise<void>;
-  onDeletar?: () => Promise<void>; // se for passado, aparece o botão DELETAR
+  onDeletar?: () => Promise<void>;
   onFechar: () => void;
-  // Categoria da loja: se passada, o select só oferece ela e as subcategorias dela
   categoriaLojaId?: number | null;
 }
 
@@ -40,8 +33,6 @@ const formatarPreco = (centavos: string) =>
     ? (Number(centavos) / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })
     : "";
 
-// Para o formulário começar limpo toda vez, a página deve renderizar o modal
-// só quando ele estiver aberto: {aberto && <ProdutoModal ... />}
 export default function ProdutoModal({
   titulo,
   textoBotao,
@@ -57,12 +48,11 @@ export default function ProdutoModal({
     valoresIniciais?.categoria_id ? String(valoresIniciais.categoria_id) : ""
   );
   const [descricao, setDescricao] = useState(valoresIniciais?.descricao ?? "");
-  // Preço guardado em centavos, só dígitos: "470" -> R$ 4,70
+  // preço em centavos: "470" -> R$ 4,70
   const [precoCentavos, setPrecoCentavos] = useState(
     valoresIniciais?.preco !== undefined ? String(Math.round(valoresIniciais.preco * 100)) : ""
   );
   const [estoque, setEstoque] = useState(valoresIniciais?.estoque ?? 0);
-  // Começa com as fotos já salvas (modo editar) nos primeiros espaços
   const [fotos, setFotos] = useState<(Foto | null)[]>(() =>
     [0, 1, 2, 3].map((i) => {
       const salva = fotosIniciais?.[i];
@@ -74,15 +64,12 @@ export default function ProdutoModal({
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState("");
 
-  // Carrega as opções do select: as subcategorias (têm categoria mãe) e,
-  // se alguma categoria principal ainda não tiver subcategorias, ela mesma
   useEffect(() => {
     getCategorias()
       .then((cats) => {
         let opcoes = cats.filter(
           (c) => c.categoria_pai_id !== null || !cats.some((filha) => filha.categoria_pai_id === c.id)
         );
-        // O produto fica na mesma categoria da loja (ou numa subcategoria dela)
         if (categoriaLojaId) {
           opcoes = opcoes.filter((c) => c.id === categoriaLojaId || c.categoria_pai_id === categoriaLojaId);
           if (opcoes.length === 1) setCategoriaId((atual) => atual || String(opcoes[0].id));
@@ -92,7 +79,6 @@ export default function ProdutoModal({
       .catch(() => setErro("Não foi possível carregar as subcategorias."));
   }, [categoriaLojaId]);
 
-  // Fecha com Esc e trava a rolagem da página enquanto o modal está aberto
   useEffect(() => {
     const aoApertarTecla = (e: KeyboardEvent) => e.key === "Escape" && onFechar();
     document.addEventListener("keydown", aoApertarTecla);
@@ -104,14 +90,12 @@ export default function ProdutoModal({
     };
   }, [onFechar]);
 
-  // Libera as prévias da memória quando o modal fecha
   const previasRef = useRef<string[]>([]);
   useEffect(() => () => previasRef.current.forEach((url) => URL.revokeObjectURL(url)), []);
 
   function escolherFoto(indice: number, arquivo: File | undefined) {
     if (!arquivo) return;
 
-    // Avisa aqui mesmo, antes de enviar, se o arquivo não for aceito pelo backend
     if (!TIPOS_PERMITIDOS.includes(arquivo.type)) {
       return setErro("Formato de imagem não permitido. Use JPG, PNG ou WebP.");
     }
@@ -122,7 +106,6 @@ export default function ProdutoModal({
 
     const previa = URL.createObjectURL(arquivo);
     previasRef.current.push(previa);
-    // Se o espaço já tinha uma foto salva, guarda o imagemId para trocar essa foto no backend
     setFotos((atuais) =>
       atuais.map((f, i) => (i === indice ? { arquivo, previa, imagemId: f?.imagemId } : f))
     );
@@ -142,8 +125,7 @@ export default function ProdutoModal({
         {
           nome: nome.trim(),
           categoria_id: Number(categoriaId),
-          // Vazio vira null: assim, no editar, apagar o texto apaga a descrição no banco
-          // (com undefined o campo nem era enviado e a descrição antiga voltava)
+          // null apaga a descrição salva
           descricao: descricao.trim() || null,
           preco: Number(precoCentavos) / 100,
           estoque,
@@ -175,7 +157,6 @@ export default function ProdutoModal({
   const campo = `${campoBase} text-neutral-800`;
 
   return (
-    // Fundo escuro: clicar fora do card fecha o modal
     <div
       className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-4 sm:items-center"
       onMouseDown={(e) => e.target === e.currentTarget && onFechar()}
@@ -313,7 +294,6 @@ export default function ProdutoModal({
   );
 }
 
-// Área tracejada que abre o seletor de arquivos e mostra a prévia da foto
 function EspacoFoto({
   foto,
   onEscolher,
@@ -340,7 +320,6 @@ function EspacoFoto({
         }}
       />
       {foto ? (
-        // A prévia pode ser um endereço "blob:" do navegador, que o <Image /> do Next não aceita
         // eslint-disable-next-line @next/next/no-img-element
         <img src={foto.previa} alt="Prévia da foto do produto" className="h-full w-full object-contain p-1" />
       ) : (

@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import EditarProdutoModal from "@/app/components/EditarProdutoModal";
 
-// Lápis do produto: só é renderizado para o dono da loja.
 export default function EditarProduto({ produtoId }: { produtoId: number }) {
   const router = useRouter();
   const [aberto, setAberto] = useState(false);
