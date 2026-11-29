@@ -3,8 +3,10 @@ import { notFound } from "next/navigation";
 import EditarPerfil from "@/app/components/perfil/EditarPerfil";
 import CadastroLoja from "@/app/components/loja/CadastroLoja";
 import ProdutosPerfil from "@/app/components/perfil/ProdutosPerfil";
+import AvaliacoesPerfil from "@/app/components/perfil/AvaliacoesPerfil";
 import { LOGO_LOJA_PADRAO } from "@/app/components/loja/SeloLoja";
 import {
+  buscarAvaliacoesDoUsuario,
   buscarLoja,
   buscarPerfil,
   getUsuarioSessao,
@@ -39,9 +41,10 @@ export default async function PerfilPage({ params }: PerfilPageProps) {
 
   const perfil = consulta.dados;
 
-  const consultasLojas = await Promise.all(
-    perfil.lojas.map((loja) => buscarLoja(String(loja.id))),
-  );
+  const [consultasLojas, avaliacoes] = await Promise.all([
+    Promise.all(perfil.lojas.map((loja) => buscarLoja(String(loja.id)))),
+    buscarAvaliacoesDoUsuario(perfil.id),
+  ]);
   const produtos = consultasLojas.flatMap((consultaLoja) => {
     if (consultaLoja.status !== "ok") return [];
     const loja = consultaLoja.dados;
@@ -204,10 +207,14 @@ export default async function PerfilPage({ params }: PerfilPageProps) {
           )}
         </div>
 
-        <section className="mt-16">
-          <h2 className="text-2xl font-bold text-[#171917]">Avaliações</h2>
-          <p className="mt-6 text-gray-600">Nenhuma avaliação para exibir.</p>
-        </section>
+        <AvaliacoesPerfil
+          avaliacoes={avaliacoes}
+          textoVazio={
+            ehDono
+              ? "Você ainda não fez avaliações."
+              : "Este usuário ainda não fez avaliações."
+          }
+        />
       </section>
     </main>
   );

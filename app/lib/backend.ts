@@ -27,6 +27,7 @@ type ProdutoApi = {
   imagem?: { url_imagem: string; ordem: number }[];
   media_avaliacoes: number | null;
   total_avaliacoes: number;
+  createdAt?: string | null;
 };
 
 type AvaliacaoLojaApi = {
@@ -179,6 +180,59 @@ export function buscarAvaliacoesProduto(produtoId: number) {
   );
 }
 
+type AvaliacaoDoUsuarioApi = AvaliacaoApi & {
+  produto?: { id: number; nome: string };
+  lojas?: { id: number; nome: string };
+};
+
+export type AvaliacaoDoUsuario = {
+  chave: string;
+  tipo: "Produto" | "Loja";
+  alvo: string;
+  href: string;
+  nota: number;
+  comentario: string;
+  criadaEm: number;
+};
+
+// junta as avaliações de produtos e de lojas escritas pelo usuário, mais recentes primeiro
+export async function buscarAvaliacoesDoUsuario(
+  usuarioId: number,
+): Promise<AvaliacaoDoUsuario[] | null> {
+  const [deProdutos, deLojas] = await Promise.all([
+    consultarPublico<AvaliacaoDoUsuarioApi[]>(
+      `/avaliacoes-produtos?usuario_id=${usuarioId}`,
+    ),
+    consultarPublico<AvaliacaoDoUsuarioApi[]>(
+      `/avaliacoes-loja?usuario_id=${usuarioId}`,
+    ),
+  ]);
+  if (deProdutos.status !== "ok" || deLojas.status !== "ok") return null;
+
+  const data = (valor: string | null) => (valor ? Date.parse(valor) || 0 : 0);
+
+  return [
+    ...avaliacoesValidas(deProdutos.dados).map((avaliacao) => ({
+      chave: `produto-${avaliacao.id}`,
+      tipo: "Produto" as const,
+      alvo: avaliacao.produto?.nome ?? "Produto",
+      href: `/produtos_logado?id=${avaliacao.produto_id}`,
+      nota: avaliacao.nota,
+      comentario: avaliacao.comentario ?? "",
+      criadaEm: data(avaliacao.createdAt),
+    })),
+    ...avaliacoesValidas(deLojas.dados).map((avaliacao) => ({
+      chave: `loja-${avaliacao.id}`,
+      tipo: "Loja" as const,
+      alvo: avaliacao.lojas?.nome ?? "Loja",
+      href: `/loja/${avaliacao.loja_id}`,
+      nota: avaliacao.nota,
+      comentario: avaliacao.comentario ?? "",
+      criadaEm: data(avaliacao.createdAt),
+    })),
+  ].sort((a, b) => b.criadaEm - a.criadaEm);
+}
+
 // só aceita imagens da pasta /uploads do backend
 export function urlImagemSegura(url: string | null | undefined) {
   if (!url) return null;
@@ -215,6 +269,8 @@ export function mapearProduto(produto: ProdutoApi): ProdutoLoja {
     preco: Number(produto.preco),
     estoque: produto.estoque,
     imagemUrl: urlImagemSegura(primeiraImagem?.url_imagem),
+    criadoEm: produto.createdAt ? Date.parse(produto.createdAt) || 0 : 0,
+    media: produto.media_avaliacoes,
   };
 }
 
@@ -239,7 +295,7 @@ export function mapearAvaliacao(avaliacao: AvaliacaoLojaApi): AvaliacaoLoja {
   };
 }
 
-export function avaliacoesValidas(avaliacoes: AvaliacaoApi[]) {
+export function avaliacoesValidas<T extends { nota: number }>(avaliacoes: T[]) {
   return avaliacoes.filter(({ nota }) => nota >= 0 && nota <= 5);
 }
 

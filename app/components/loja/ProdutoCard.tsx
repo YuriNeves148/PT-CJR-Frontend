@@ -4,6 +4,8 @@ export type ProdutoLoja = {
   preco: number;
   estoque: number;
   imagemUrl?: string | null;
+  criadoEm?: number;
+  media?: number | null;
   loja?: { nome: string; logoUrl?: string | null } | null;
 };
 

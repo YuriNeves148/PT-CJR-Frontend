@@ -28,6 +28,7 @@ export default function LojaProdutos({
     produtosPorPagina = 15,
 }: LojaProdutosProps) {
     const [paginaAtual, setPaginaAtual] = useState(1);
+    const [ordem, setOrdem] = useState("");
 
     const quantidadePorPagina = Math.max(1, produtosPorPagina);
 
@@ -42,7 +43,15 @@ export default function LojaProdutos({
 
     const inicio = (paginaSegura - 1) * quantidadePorPagina;
 
-    const produtosVisiveis = produtos.slice(
+    const produtosOrdenados =
+        ordem === "menor" ? produtos.toSorted((a, b) => a.preco - b.preco)
+        : ordem === "maior" ? produtos.toSorted((a, b) => b.preco - a.preco)
+        : ordem === "recentes" ? produtos.toSorted((a, b) => (b.criadoEm ?? 0) - (a.criadoEm ?? 0))
+        : ordem === "avaliados" ? produtos.toSorted((a, b) => (b.media ?? -1) - (a.media ?? -1))
+        : ordem === "nome" ? produtos.toSorted((a, b) => a.nome.localeCompare(b.nome, "pt-BR"))
+        : produtos;
+
+    const produtosVisiveis = produtosOrdenados.slice(
         inicio,
         inicio + quantidadePorPagina
     );
@@ -118,6 +127,25 @@ export default function LojaProdutos({
                                 de {nomeLoja}
                             </span>
                         </h2>
+
+                        {produtos.length > 1 && (
+                            <select
+                                value={ordem}
+                                onChange={(e) => {
+                                    setOrdem(e.target.value);
+                                    setPaginaAtual(1);
+                                }}
+                                aria-label="Ordenar produtos da loja"
+                                className="cursor-pointer rounded-full bg-white px-4 py-2 text-xs text-[#6A38F3] outline-none focus-visible:ring-2 focus-visible:ring-[#6A38F3]"
+                            >
+                                <option value="">Ordenar por</option>
+                                <option value="menor">Menor preço</option>
+                                <option value="maior">Maior preço</option>
+                                <option value="recentes">Recém-adicionados</option>
+                                <option value="avaliados">Melhor avaliados</option>
+                                <option value="nome">Nome (A-Z)</option>
+                            </select>
+                        )}
 
                     </div>
 
